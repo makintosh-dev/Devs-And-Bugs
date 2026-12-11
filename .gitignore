@@ -1,0 +1,14 @@
+node_modules/
+target/
+build/
+dist/
+coverage/
+backend/data/
+.idea/
+*.iml
+.DS_Store
+*.log
+.env*
+!.env.example
+.idea/
+*.iml
