@@ -5,6 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKEND_DIR="$ROOT_DIR/backend"
 FRONTEND_DIR="$ROOT_DIR/frontend"
 MODE="${1:-dev}"
+FRONTEND_PORT="${FRONTEND_PORT:-5173}"
 
 BACKEND_PID=""
 FRONTEND_PID=""
@@ -16,6 +17,7 @@ cleanup() {
     kill "$FRONTEND_PID" 2>/dev/null || true
   fi
   if [[ -n "$BACKEND_PID" ]] && kill -0 "$BACKEND_PID" 2>/dev/null; then
+    pkill -P "$BACKEND_PID" 2>/dev/null || true
     kill "$BACKEND_PID" 2>/dev/null || true
   fi
   wait 2>/dev/null || true
@@ -24,26 +26,14 @@ cleanup() {
 
 trap cleanup EXIT INT TERM
 
-export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-if [[ -s "$NVM_DIR/nvm.sh" ]]; then
-  # shellcheck disable=SC1091
-  . "$NVM_DIR/nvm.sh"
-fi
-
 if ! command -v java >/dev/null 2>&1; then
   echo "Error: Java 21 is required to run the Spring Boot backend."
   exit 1
 fi
 
-if ! command -v node >/dev/null 2>&1 || ! command -v npm >/dev/null 2>&1; then
-  echo "Error: Node.js and npm are required for the frontend."
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Error: Python 3 is required to serve the static frontend."
   exit 1
-fi
-
-NODE_MAJOR="$(node -p "process.versions.node.split('.')[0]")"
-NODE_MINOR="$(node -p "process.versions.node.split('.')[1]")"
-if (( NODE_MAJOR < 20 || (NODE_MAJOR == 20 && NODE_MINOR < 19) )); then
-  echo "Warning: Detected Node.js v$(node -v). Frontend (Vite) requires Node >=20.19.0 or >=22.12.0."
 fi
 
 MVN_BIN=""
@@ -68,11 +58,6 @@ if [[ ! -f "$BACKEND_DIR/.env" && -f "$BACKEND_DIR/.env.example" ]]; then
   echo "Created backend/.env from backend/.env.example"
 fi
 
-if [[ ! -f "$FRONTEND_DIR/.env" && -f "$FRONTEND_DIR/.env.example" ]]; then
-  cp "$FRONTEND_DIR/.env.example" "$FRONTEND_DIR/.env"
-  echo "Created frontend/.env from frontend/.env.example"
-fi
-
 if [[ -f "$BACKEND_DIR/.env" ]]; then
   set -a
   # shellcheck disable=SC1091
@@ -86,11 +71,6 @@ SPRING_PROFILE_ARG=""
 if ! (echo > /dev/tcp/127.0.0.1/3306) >/dev/null 2>&1; then
   echo "MySQL is not listening on localhost:3306; starting Spring Boot with local H2 MySQL-mode profile."
   SPRING_PROFILE_ARG="-Dspring-boot.run.profiles=local"
-fi
-
-if [[ ! -d "$FRONTEND_DIR/node_modules" ]]; then
-  echo "Installing frontend dependencies..."
-  npm --prefix "$FRONTEND_DIR" install
 fi
 
 MVN_FLAGS="-Daether.syncContext.named.factory=noop"
@@ -138,23 +118,13 @@ if [[ "$READY" -ne 1 ]]; then
   exit 1
 fi
 
-export VITE_PROXY_TARGET="http://localhost:$SERVER_PORT"
-
-if [[ "$MODE" == "--prod" ]]; then
-  echo "Building frontend for production..."
-  npm --prefix "$FRONTEND_DIR" run build
-  echo "Starting frontend preview on http://localhost:5173 ..."
-  npm --prefix "$FRONTEND_DIR" run preview -- --port 5173 --host 0.0.0.0 &
-  FRONTEND_PID=$!
-else
-  echo "Starting frontend dev server on http://localhost:5173 ..."
-  npm --prefix "$FRONTEND_DIR" run dev -- --host 0.0.0.0 &
-  FRONTEND_PID=$!
-fi
+echo "Starting static frontend server on http://localhost:$FRONTEND_PORT ..."
+python3 -m http.server "$FRONTEND_PORT" --bind 0.0.0.0 --directory "$FRONTEND_DIR" &
+FRONTEND_PID=$!
 
 echo ""
 echo "Devs & Bugs is running:"
-echo "  Frontend: http://localhost:5173"
+echo "  Frontend: http://localhost:$FRONTEND_PORT/login.html"
 echo "  Backend:  http://localhost:$SERVER_PORT/api/health"
 echo "Press Ctrl+C to stop both servers."
 

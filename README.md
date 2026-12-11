@@ -4,38 +4,41 @@ Bug tracking and project management web application built for a 5th-semester Sof
 
 ## Team
 - **Mashaal** — Backend (Java 21, Spring Boot, Spring Security, JWT, JPA/Hibernate, MySQL/H2)
-- **Muiz** — Frontend (React, Vite, Tailwind CSS, Axios, React Router)
+- **Muiz** — Frontend (HTML5, CSS3, Vanilla ES6+ JavaScript)
 
 ## Project Structure
 ```text
 SCD/
 ├── backend/       # Spring Boot 3.3.5 REST API (port 8080)
-├── frontend/      # React + Vite frontend (port 5173)
-├── database/      # MySQL 8 schema (schema.sql)
-├── testing/       # Standalone Maven test suite, test plan, reviews, and Word report
+├── frontend/      # Vanilla HTML/CSS/JS multi-page frontend (port 5173)
+├── database/      # MySQL 8 schema (schema.sql) and sample data
+├── testing/       # Standalone Maven test suite and markdown test docs
+├── diagrams/      # Architecture, class, ER, sequence, activity, and git diagrams
+├── report/        # Project, frontend, and testing PDF/Word reports
+├── reviews/       # Peer and personal review documentation
 └── start.sh       # Starts both backend and frontend together
 ```
 
 ## Tech Stack
 - **Backend**: Java 21, Spring Boot 3.3.5, Spring Web, Spring Security, JJWT, Spring Data JPA, MySQL 8 (with H2 local fallback)
-- **Frontend**: React, Vite 8, Tailwind CSS, React Router, Axios, Lucide Icons
+- **Frontend**: HTML5, CSS3 (custom properties, light/dark themes), Vanilla ES6+ JavaScript (ES Modules, Fetch API, inline SVG icons)
 - **Testing**: JUnit 5, Mockito, Spring Boot Test, MockMvc
 
 ## Prerequisites
 - Java 21
 - Maven (or wrapper in `~/.m2/wrapper/dists`)
-- Node.js >= 20.19 and npm
+- Python 3 (used by `start.sh` to serve the static frontend)
 - MySQL 8 (optional for local dev; `start.sh` falls back to H2 in MySQL mode if MySQL is not running on port `3306`)
 
 ## Quick Start
-Run both the Spring Boot backend and React frontend with:
+Run both the Spring Boot backend and static frontend with:
 ```bash
 ./start.sh
 ```
 - Frontend: `http://localhost:5173`
 - Backend health check: `http://localhost:8080/api/health`
 
-For production build/preview mode:
+To build and run the backend as a packaged JAR:
 ```bash
 ./start.sh --prod
 ```
@@ -57,4 +60,4 @@ Tests live in the separate `testing/` folder:
 cd testing
 mvn test
 ```
-See `testing/TEST_PLAN.md`, `testing/PERSONAL_AND_PEER_REVIEWS.md`, `testing/DEFECT_SUMMARY.md`, and `testing/Devs_and_Bugs_Testing_Report.docx` for documentation and results.
+See `testing/md files/TEST_PLAN.md`, `testing/md files/DEFECT_SUMMARY.md`, `reviews/Peer And Personal Reviews.pdf`, and `report/` for documentation and results.
