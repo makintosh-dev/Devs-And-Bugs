@@ -1,0 +1,202 @@
+%% ============================================================================
+%% Devs-and-Bugs — Software Construction & Development Diagrams
+%% Includes: ER Diagram, Class Diagram, Sequence Diagram, Activity Diagram
+%% ============================================================================
+
+%% ----------------------------------------------------------------------------
+%% 1. ENTITY-RELATIONSHIP (ER) DIAGRAM
+%% ----------------------------------------------------------------------------
+erDiagram
+    USERS {
+        bigint id PK
+        varchar full_name
+        varchar email UK
+        varchar password_hash
+        varchar role
+        boolean active
+        timestamp created_at
+    }
+    PROJECTS {
+        bigint id PK
+        varchar name
+        varchar project_key UK
+        text description
+        bigint created_by FK
+        timestamp created_at
+    }
+    PROJECT_MEMBERS {
+        bigint id PK
+        bigint project_id FK
+        bigint user_id FK
+        varchar member_role
+        timestamp joined_at
+    }
+    BUGS {
+        bigint id PK
+        varchar title
+        text description
+        varchar status
+        varchar priority
+        varchar severity
+        bigint project_id FK
+        bigint reporter_id FK
+        bigint assignee_id FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    COMMENTS {
+        bigint id PK
+        text content
+        bigint bug_id FK
+        bigint author_id FK
+        timestamp created_at
+    }
+    BUG_HISTORY {
+        bigint id PK
+        bigint bug_id FK
+        bigint changed_by FK
+        varchar field_name
+        varchar old_value
+        varchar new_value
+        timestamp changed_at
+    }
+
+    USERS ||--o{ PROJECTS : "creates"
+    USERS ||--o{ PROJECT_MEMBERS : "participates"
+    PROJECTS ||--o{ PROJECT_MEMBERS : "has"
+    PROJECTS ||--o{ BUGS : "contains"
+    USERS ||--o{ BUGS : "reports"
+    USERS ||--o{ BUGS : "assigned_to"
+    BUGS ||--o{ COMMENTS : "has"
+    USERS ||--o{ COMMENTS : "writes"
+    BUGS ||--o{ BUG_HISTORY : "tracks"
+    USERS ||--o{ BUG_HISTORY : "modifies"
+
+%% ----------------------------------------------------------------------------
+%% 2. CLASS DIAGRAM
+%% ----------------------------------------------------------------------------
+classDiagram
+    class User {
+        -Long id
+        -String fullName
+        -String email
+        -String passwordHash
+        -Role role
+        -boolean active
+        +getId() Long
+        +getEmail() String
+        +getRole() Role
+    }
+    class Project {
+        -Long id
+        -String name
+        -String projectKey
+        -String description
+        -User createdBy
+        +getName() String
+        +getProjectKey() String
+    }
+    class Bug {
+        -Long id
+        -String title
+        -String description
+        -BugStatus status
+        -BugPriority priority
+        -BugSeverity severity
+        -Project project
+        -User reporter
+        -User assignee
+        +changeStatus(BugStatus) void
+        +assignTo(User) void
+    }
+    class Comment {
+        -Long id
+        -String content
+        -Bug bug
+        -User author
+        -LocalDateTime createdAt
+    }
+    class BugHistory {
+        -Long id
+        -Bug bug
+        -User changedBy
+        -String fieldName
+        -String oldValue
+        -String newValue
+        -LocalDateTime changedAt
+    }
+    class BugService {
+        -BugRepository bugRepository
+        -BugHistoryRepository historyRepository
+        +createBug(CreateBugRequest) Bug
+        +updateStatus(Long, BugStatus, User) Bug
+        +assignBug(Long, Long, User) Bug
+    }
+    class BugController {
+        -BugService bugService
+        +listBugs() ResponseEntity
+        +createBug(CreateBugRequest) ResponseEntity
+        +updateStatus(Long, ChangeStatusRequest) ResponseEntity
+    }
+
+    BugController --> BugService : delegates
+    BugService --> Bug : manages
+    BugService --> BugHistory : records
+    Project "1" --> "*" Bug : contains
+    User "1" --> "*" Bug : reports/assigned
+    Bug "1" --> "*" Comment : has
+    Bug "1" --> "*" BugHistory : audits
+
+%% ----------------------------------------------------------------------------
+%% 3. SEQUENCE DIAGRAM (Bug Lifecycle: Report -> Assign -> Resolve)
+%% ----------------------------------------------------------------------------
+sequenceDiagram
+    actor Reporter as QA / Reporter
+    participant UI as Frontend (Vanilla JS)
+    participant API as BugController (REST)
+    participant Svc as BugService
+    participant DB as Database (MySQL/H2)
+    actor Dev as Developer
+
+    Reporter->>UI: Submit New Bug Form
+    UI->>API: POST /api/bugs (JWT + JSON)
+    API->>Svc: createBug(request, reporter)
+    Svc->>DB: INSERT INTO bugs (status=OPEN)
+    DB-->>Svc: Saved Bug
+    Svc-->>API: BugResponse (201 Created)
+    API-->>UI: Render Bug in List
+
+    UI->>API: PATCH /api/bugs/{id}/assign (assigneeId)
+    API->>Svc: assignBug(id, assigneeId)
+    Svc->>DB: UPDATE bugs SET assignee_id, status=ASSIGNED
+    Svc->>DB: INSERT INTO bug_history
+    DB-->>Svc: Updated Bug
+    Svc-->>API: 200 OK
+
+    Dev->>UI: Change Status -> FIXED
+    UI->>API: PATCH /api/bugs/{id}/status
+    API->>Svc: updateStatus(id, FIXED)
+    Svc->>DB: UPDATE bugs SET status=FIXED
+    Svc->>DB: INSERT INTO bug_history
+    DB-->>Svc: Updated Bug
+    Svc-->>API: 200 OK
+
+%% ----------------------------------------------------------------------------
+%% 4. ACTIVITY DIAGRAM (Bug Triage & Resolution Workflow)
+%% ----------------------------------------------------------------------------
+flowchart TD
+    A([Start: User Logs In]) --> B{Valid JWT?}
+    B -- No --> C[Show Login Error]
+    C --> A
+    B -- Yes --> D[Navigate to Dashboard / Bugs]
+    D --> E[Report New Bug]
+    E --> F[Status: OPEN]
+    F --> G{Manager Assigns Developer?}
+    G -- Yes --> H[Status: ASSIGNED]
+    H --> I[Developer Starts Work: IN_PROGRESS]
+    I --> J[Developer Fixes & Tests: FIXED]
+    J --> K{QA Verifies Fix?}
+    K -- Pass --> L[Status: CLOSED]
+    K -- Fail --> M[Status: REOPENED]
+    M --> I
+    L --> N([End])
