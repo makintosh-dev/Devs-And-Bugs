@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bug Reports — Devs &amp; Bugs</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+      if (localStorage.getItem('devs_bugs_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="page-root" class="stack-md">
+        <section class="card card-pad stack-md" aria-label="Filter bug reports">
+          <div class="filter-grid">
+            <div class="search-wrap">
+              <span id="search-icon-slot"></span>
+              <label for="bug-search" class="sr-only">Search bugs by ID or title</label>
+              <input
+                id="bug-search"
+                type="search"
+                class="input"
+                placeholder="Search by ID (BUG-001) or title..."
+              />
+            </div>
+
+            <div>
+              <label for="filter-project" class="sr-only">Project</label>
+              <select id="filter-project" class="select">
+                <option value="">All Projects</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-status" class="sr-only">Status</label>
+              <select id="filter-status" class="select">
+                <option value="">All Statuses</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-severity" class="sr-only">Severity</label>
+              <select id="filter-severity" class="select">
+                <option value="">All Severities</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-priority" class="sr-only">Priority</label>
+              <select id="filter-priority" class="select">
+                <option value="">All Priorities</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="filter-assignee" class="sr-only">Assignee</label>
+              <select id="filter-assignee" class="select">
+                <option value="">All Assignees</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-between" style="padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 12.5px;">
+            <div class="row-wrap">
+              <label for="sort-by" class="muted" style="font-weight: 600;">Sort by</label>
+              <select id="sort-by" class="select" style="width: auto; padding: 5px 10px; font-size: 12.5px;">
+                <option value="updatedAt">Last Updated</option>
+                <option value="createdAt">Created Date</option>
+                <option value="priority">Priority</option>
+                <option value="severity">Severity</option>
+                <option value="id">Bug ID</option>
+              </select>
+              <button type="button" id="sort-dir-btn" class="btn btn-secondary btn-sm">Descending</button>
+            </div>
+
+            <div class="row-wrap">
+              <span id="bugs-count" class="mono muted"></span>
+              <button type="button" id="reset-filters-btn" class="text-link" style="background: none; border: none; padding: 0;">
+                Reset filters
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div id="bugs-error" class="alert alert-error hidden" role="alert"></div>
+
+        <section class="card" id="bugs-table-card"></section>
+      </div>
+    </div>
+
+    <script type="module" src="./js/pages/bugs.js"></script>
+  </body>
+</html>

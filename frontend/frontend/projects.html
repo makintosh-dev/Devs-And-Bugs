@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Projects — Devs &amp; Bugs</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+      if (localStorage.getItem('devs_bugs_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="page-root" class="stack-lg">
+        <div id="projects-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="projects-container"></div>
+      </div>
+    </div>
+
+    <!-- Project Create/Edit Modal -->
+    <div id="project-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <div class="modal-card" style="max-width: 460px;">
+        <div class="modal-header">
+          <h2 id="project-modal-title">Create Project</h2>
+          <button type="button" class="icon-btn" id="project-modal-close" aria-label="Close project modal"></button>
+        </div>
+        <form id="project-form" class="modal-body stack-md" novalidate>
+          <div id="project-form-error" class="alert alert-error hidden" role="alert"></div>
+          <div class="form-group">
+            <label for="project-name-input" class="form-label">Project Name</label>
+            <input id="project-name-input" type="text" class="input" placeholder="e.g. Payment Gateway" required />
+          </div>
+          <div class="form-group">
+            <label for="project-desc-input" class="form-label">Description</label>
+            <textarea id="project-desc-input" class="textarea" rows="3" placeholder="Brief summary of this project" required></textarea>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="project-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="project-save-btn">Save Project</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Members Modal -->
+    <div id="members-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="members-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="members-modal-title">Project Members</h2>
+            <p class="muted" style="font-size: 12px; margin-top: 2px;">Members can report bugs and be assigned to issues.</p>
+          </div>
+          <button type="button" class="icon-btn" id="members-modal-close" aria-label="Close members dialog"></button>
+        </div>
+        <div class="modal-body stack-md">
+          <div id="members-error" class="alert alert-error hidden" role="alert"></div>
+          <form id="add-member-form" class="row-wrap hidden" style="align-items: flex-end;">
+            <div class="form-group" style="flex: 1; min-width: 190px;">
+              <label for="add-member-select" class="form-label">Add team member</label>
+              <select id="add-member-select" class="select"></select>
+            </div>
+            <button type="submit" id="add-member-submit" class="btn btn-primary">Add</button>
+          </form>
+          <div id="members-list" class="card list-divide" style="max-height: 300px; overflow-y: auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/pages/projects.js"></script>
+  </body>
+</html>

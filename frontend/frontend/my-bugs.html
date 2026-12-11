@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Assigned Bugs — Devs &amp; Bugs</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+      if (localStorage.getItem('devs_bugs_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="page-root" class="stack-md">
+        <div class="tabs" id="assigned-tabs" role="tablist" aria-label="Filter assigned bugs by status"></div>
+        <div id="assigned-error" class="alert alert-error hidden" role="alert"></div>
+        <section class="card" id="assigned-list"></section>
+      </div>
+    </div>
+
+    <script type="module" src="./js/pages/my-bugs.js"></script>
+  </body>
+</html>

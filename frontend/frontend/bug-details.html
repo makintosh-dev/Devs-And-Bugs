@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bug Details — Devs &amp; Bugs</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+      if (localStorage.getItem('devs_bugs_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="page-root" class="stack-md">
+        <div>
+          <a href="./bugs.html" id="back-to-bugs" class="back-link">
+            Back to Bug Reports
+          </a>
+        </div>
+
+        <div id="bug-page-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="bug-action-error" class="alert alert-error hidden" role="alert"></div>
+        <div id="bug-action-msg" class="alert alert-success hidden" role="status"></div>
+
+        <div id="bug-details-content"></div>
+      </div>
+    </div>
+
+    <!-- Edit Bug Modal -->
+    <div id="edit-bug-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-bug-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="edit-bug-title">Edit Bug</h2>
+          <button type="button" class="icon-btn" id="edit-bug-close" aria-label="Close edit dialog"></button>
+        </div>
+        <form id="edit-bug-form" class="modal-body stack-md" novalidate>
+          <div id="edit-bug-error" class="alert alert-error hidden" role="alert"></div>
+          <div class="form-group">
+            <label for="edit-bug-title-input" class="form-label">Title</label>
+            <input id="edit-bug-title-input" type="text" class="input" required />
+          </div>
+          <div class="form-group">
+            <label for="edit-bug-desc-input" class="form-label">Description</label>
+            <textarea id="edit-bug-desc-input" class="textarea" rows="4" required></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="edit-bug-severity" class="form-label">Severity</label>
+              <select id="edit-bug-severity" class="select"></select>
+            </div>
+            <div class="form-group">
+              <label for="edit-bug-priority" class="form-label">Priority</label>
+              <select id="edit-bug-priority" class="select"></select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="edit-bug-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="edit-bug-save">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./js/pages/bug-details.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>User Management — Devs &amp; Bugs</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/layout.css" />
+    <link rel="stylesheet" href="./css/components.css" />
+    <script>
+      if (localStorage.getItem('devs_bugs_theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="page-root" class="stack-md">
+        <div id="users-error" class="alert alert-error hidden" role="alert"></div>
+        <section class="card" id="users-container"></section>
+      </div>
+    </div>
+
+    <!-- User Create/Edit Modal -->
+    <div id="user-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+      <div class="modal-card" style="max-width: 460px;">
+        <div class="modal-header">
+          <h2 id="user-modal-title">Create User Account</h2>
+          <button type="button" class="icon-btn" id="user-modal-close" aria-label="Close user modal"></button>
+        </div>
+        <form id="user-form" class="modal-body stack-md" novalidate>
+          <div id="user-form-error" class="alert alert-error hidden" role="alert"></div>
+          <div class="form-group">
+            <label for="user-name-input" class="form-label">Full Name</label>
+            <input id="user-name-input" type="text" class="input" placeholder="e.g. Alex Rivera" required />
+          </div>
+          <div class="form-group">
+            <label for="user-email-input" class="form-label">Email Address</label>
+            <input id="user-email-input" type="email" class="input" placeholder="name@devsandbugs.local" required />
+          </div>
+          <div class="form-group">
+            <label for="user-role-select" class="form-label">Role</label>
+            <select id="user-role-select" class="select"></select>
+          </div>
+          <div class="form-group">
+            <label for="user-password-input" id="user-password-label" class="form-label">Password</label>
+            <input id="user-password-input" type="password" class="input" placeholder="Minimum 6 characters" />
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="user-modal-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="user-save-btn">Save User</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./js/pages/users.js"></script>
+  </body>
+</html>
